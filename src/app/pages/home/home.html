@@ -1,0 +1,138 @@
+<!-- Quiz Master App -->
+<div class="bg-gray-100 min-h-screen py-8 px-4">
+  <div class="max-w-3xl mx-auto">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-bold text-blue-600 mb-2">Quiz Master</h1>
+      <p class="text-gray-600">Test your knowledge!</p>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="bg-white rounded-lg shadow p-8 text-center">
+      <div
+        class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"
+      ></div>
+      <p class="text-gray-600">Loading question...</p>
+    </div>
+
+    <!-- Quiz Active -->
+    <div *ngIf="!quizFinished && !isLoading">
+      <!-- Score Card -->
+      <div class="bg-white rounded-lg shadow p-4 mb-6">
+        <div class="flex justify-between mb-3">
+          <div>
+            <span class="text-sm text-gray-500">Score: </span>
+            <span class="text-lg font-bold">{{ correctScore }} / {{ askedCount }}</span>
+          </div>
+          <div>
+            <span class="text-sm text-gray-500">Question: </span>
+            <span class="text-lg font-bold">{{ askedCount + 1 }} / {{ totalQuestion }}</span>
+          </div>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2">
+          <div
+            class="bg-blue-500 h-2 rounded-full transition-all duration-500"
+            [style.width.%]="(askedCount / totalQuestion) * 100"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">{{ category }}</span>
+
+        <h2 class="text-xl font-bold text-gray-800 my-6">{{ question }}</h2>
+
+        <!-- Options -->
+        <div class="space-y-3 mb-6">
+          <button
+            *ngFor="let option of options; let i = index"
+            (click)="selectOption(option)"
+            [disabled]="isCheckingAnswer"
+            [class.bg-blue-100]="selectedOption === option"
+            [class.border-blue-500]="selectedOption === option"
+            [class.opacity-50]="isCheckingAnswer"
+            class="w-full text-left p-4 rounded-lg border-2 border-gray-200 hover:border-blue-300 transition-all"
+          >
+            <span class="font-semibold mr-2">{{ getOptionLabel(i) }}.</span>
+            <span>{{ option }}</span>
+          </button>
+        </div>
+
+        <button
+          (click)="checkAnswer()"
+          [disabled]="!selectedOption || isCheckingAnswer"
+          [class.opacity-50]="!selectedOption || isCheckingAnswer"
+          [class.cursor-not-allowed]="!selectedOption || isCheckingAnswer"
+          class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-all"
+        >
+          {{ isCheckingAnswer ? 'Checking...' : 'Submit Answer' }}
+        </button>
+
+        <!-- Result -->
+        <div
+          *ngIf="resultMessage"
+          class="mt-4 p-3 rounded-lg text-center font-semibold"
+          [class.bg-green-100]="resultMessage.includes('✅')"
+          [class.text-green-800]="resultMessage.includes('✅')"
+          [class.bg-red-100]="resultMessage.includes('❌')"
+          [class.text-red-800]="resultMessage.includes('❌')"
+          [class.bg-yellow-100]="resultMessage.includes('❗') || resultMessage.includes('⏳')"
+          [class.text-yellow-800]="resultMessage.includes('❗') || resultMessage.includes('⏳')"
+        >
+          {{ resultMessage }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Finished -->
+    <div *ngIf="quizFinished" class="bg-white rounded-lg shadow p-8 text-center">
+      <div class="text-6xl mb-4">🏆</div>
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">Quiz Complete!</h2>
+      <p class="text-gray-600 mb-6">Here's your result</p>
+
+      <div class="bg-gray-50 rounded-lg p-6 mb-6">
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <p class="text-gray-500 text-sm">Total</p>
+            <p class="text-2xl font-bold">{{ totalQuestion }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-sm">Correct</p>
+            <p class="text-2xl font-bold text-green-600">{{ correctScore }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-sm">Score</p>
+            <p class="text-2xl font-bold text-blue-600">{{ getAccuracy() }}%</p>
+          </div>
+        </div>
+      </div>
+
+      <p
+        *ngIf="correctScore / totalQuestion >= 0.8"
+        class="text-lg text-green-600 font-semibold mb-6"
+      >
+        🌟 Outstanding! You're a quiz master!
+      </p>
+      <p
+        *ngIf="correctScore / totalQuestion >= 0.6 && correctScore / totalQuestion < 0.8"
+        class="text-lg text-blue-600 font-semibold mb-6"
+      >
+        👍 Great job! Keep it up!
+      </p>
+      <p
+        *ngIf="correctScore / totalQuestion < 0.6"
+        class="text-lg text-orange-600 font-semibold mb-6"
+      >
+        💪 Good effort! Practice makes perfect!
+      </p>
+
+      <button
+        (click)="playAgain()"
+        class="bg-blue-600 text-white py-3 px-8 rounded-lg font-semibold hover:bg-blue-700 transition-all"
+      >
+        🔄 Play Again
+      </button>
+    </div>
+  </div>
+</div>
